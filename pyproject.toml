@@ -1,0 +1,36 @@
+[project]
+name = "e-rechnungs-leser"
+version = "0.1.0"
+description = "Liest Rechnungen aus dem sichtbaren PDF und misst die Trefferquote an der eingebetteten XML"
+readme = "README.md"
+authors = [
+    { name = "Shout", email = "282918280+Shout19@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "lxml>=6.2.1",
+    "pdfplumber>=0.11.11",
+    "pypdf>=7.3.1",
+]
+
+[project.scripts]
+e-rechnungs-leser = "e_rechnungs_leser.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -157,6 +157,8 @@ def test_sichtbarkeit():
     assert not steht_im_text("brutto", Decimal("368.5"), TEXT)
     assert steht_im_text("rechnungsdatum", date(2026, 2, 3), TEXT)
     assert not steht_im_text("rechnungsdatum", date(2026, 2, 7), TEXT)
+    assert steht_im_text("rechnungsdatum", date(2014, 4, 18), "Nr: 00.7 18. April 2014")
+    assert not steht_im_text("rechnungsdatum", date(2014, 4, 8), "18. April 2014")
 
 
 def test_varianten_einer_rechnung_bleiben_auf_einer_seite():

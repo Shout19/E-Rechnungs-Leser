@@ -11,6 +11,7 @@ from .korpus import Fall
 from .sichtbar import ohne_anhaenge, textebene
 from .wahrheit import KeineWahrheit, lies_xml, xml_aus_pdf
 
+MONATE = "januar februar märz april mai juni juli august september oktober november dezember".split()
 RICHTIG, FALSCH, FEHLT = "richtig", "falsch", "fehlt"
 Leser = Callable[[str], dict]
 
@@ -42,10 +43,11 @@ def steht_im_text(feld: str, wert, text: str) -> bool:
     if FELDER[feld][2] == "betrag":
         return abs(Decimal(wert)) in zahlen_im_text(text)
     if FELDER[feld][2] == "datum":
-        eng = "".join(text.split())
-        formen = ("%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y")
-        tag = f"{wert.day}.{wert.month}.{wert.year}"
-        return any(re.search(r"(?<!\d)" + re.escape(f), eng) for f in [tag, *map(wert.strftime, formen)])
+        monat = MONATE[wert.month - 1]
+        formen = [f"{wert.day}.{wert.month}.{wert.year}", f"{wert.day}.{monat}{wert.year}"]
+        formen += map(wert.strftime, ("%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y"))
+        # Manche PDFs haben Lücken mitten im Datum, deshalb ist zwischen den Zeichen Leerraum erlaubt.
+        return any(re.search(r"(?<!\d)" + r"\s*".join(map(re.escape, f)) + r"(?!\d)", text, re.I) for f in formen)
     if feld == "waehrung" and wert == "EUR" and "€" in text:
         return True
     return kern(str(wert)) in kern(text)

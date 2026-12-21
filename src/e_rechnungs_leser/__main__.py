@@ -55,7 +55,7 @@ def main() -> None:
         return
     gefunden = [f for f in faelle(a.korpus) if a.seite in (None, f.seite)]
     if not gefunden:
-        parser.error(f"keine PDFs unter {a.korpus}, siehe README, Abschnitt Benutzen")
+        parser.error(f"keine PDFs unter {a.korpus}, siehe README, Abschnitt „Selbst ausprobieren“")
     name = f"{a.modell} über Ollama" if a.modell else "Regeln ohne KI"
     ziel = a.ziel or Path("ergebnisse", re.sub(r"[^\w.-]+", "-", a.modell or "regeln") + ".md")
     ziel.parent.mkdir(parents=True, exist_ok=True)

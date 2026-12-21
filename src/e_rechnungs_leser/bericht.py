@@ -1,5 +1,8 @@
 """Schreibt die Messung als Markdown."""
 
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+
 from .felder import FELDER
 from .korpus import Fall
 from .messung import Ergebnis, Leser, miss, ohne_doppelte, quote, quote_je_vorlage
@@ -39,13 +42,18 @@ def _abschnitt(titel: str, ergebnisse: list[Ergebnis]) -> list[str]:
     ]
 
 
-def schreibe(faelle: list[Fall], leser: Leser, name: str) -> str:
-    alle = [miss(fall, leser) for fall in faelle]
+def messe(faelle: list[Fall], leser: Leser, prozesse: int = 4) -> list[Ergebnis]:
+    with ProcessPoolExecutor(prozesse) as pool:
+        return list(pool.map(partial(miss, leser=leser), faelle))
+
+
+def schreibe(alle: list[Ergebnis], name: str, hinweis: str = "") -> str:
     gut = [e for e in alle if not e.fall.fehlerhaft]
     messbar = ohne_doppelte([e for e in gut if not e.ohne_wahrheit])
     zeilen = [
         f"# Trefferquote: {name}",
         "",
+        *([hinweis, ""] if hinweis else []),
         f"{len(gut)} PDFs ohne Fehlerabsicht, davon {sum(1 for e in gut if e.ohne_wahrheit)} nicht messbar. "
         f"Nach Abzug textgleicher Dateien bleiben {len(messbar)}.",
         "",
@@ -54,6 +62,8 @@ def schreibe(faelle: list[Fall], leser: Leser, name: str) -> str:
         ("test", "Testdaten (beim Schreiben der Regeln nicht angesehen)"),
         ("entwicklung", "Entwicklungsdaten (daran sind die Regeln gebaut, nur zum Vergleich)"),
     ):
+        if not any(e.fall.seite == seite for e in messbar):
+            continue
         zeilen += [f"## {satz}", ""]
         for art, titel in (("gestaltet", "Gestaltete Rechnungen"), ("stylesheet", "Stylesheet-Ausdrucke der XML")):
             auswahl = [e for e in messbar if e.fall.seite == seite and e.fall.darstellung == art]

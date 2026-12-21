@@ -15,7 +15,8 @@ from pathlib import Path
 from .felder import FELDER, Wert
 
 ANWEISUNG = """Du liest Rechnungen aus. Unten steht der Text einer Rechnung, Spalten sind durch Tabulatoren getrennt.
-Gib die Felder als JSON zurück. Schreibe Namen und Nummern genau so ab, wie sie dastehen.
+Gib die Felder als JSON zurück. Schreibe Namen und Nummern genau so ab, wie sie dastehen,
+auch die Anrede ("Herrn" bleibt "Herrn").
 Steht ein Wert nicht in der Rechnung, gib null zurück. Rate nicht.
 
 rechnungsnummer: Nummer dieser Rechnung oder Gutschrift, nicht Kunden-, Bestell- oder Lieferscheinnummer
@@ -27,22 +28,24 @@ verkaeufer_ustid: Umsatzsteuer-Identifikationsnummer des Rechnungsstellers, nich
 kaeufer_name: Name des Rechnungsempfängers ohne Anschrift
 iban: IBAN des Kontos, auf das gezahlt wird
 netto: Gesamtsumme ohne Umsatzsteuer
-steuer: gesamte Umsatzsteuer
+steuer: gesamte Umsatzsteuer, bei mehreren Steuersätzen die Summe
 brutto: Gesamtsumme mit Umsatzsteuer
-zahlbetrag: noch zu zahlender Betrag nach Abzug von Anzahlungen
+zahlbetrag: noch zu zahlender Betrag nach Abzug von Anzahlungen, ohne eigene Angabe gleich brutto
 
 Beträge als Zahl mit Punkt vor den Nachkommastellen und ohne Tausendertrennzeichen, zum Beispiel 1980.00."""
 
 SCHEMA = {
     "type": "object",
-    "properties": {feld: {"type": ["string", "null"]} for feld in FELDER},
+    "properties": {
+        f: {"type": ["number" if art == "betrag" else "string", "null"]} for f, (_, _, art) in FELDER.items()
+    },
     "required": list(FELDER),
 }
 
 
 def _wert(feld: str, roh: object) -> Wert | None:
     """Unlesbare Angaben gelten als nicht gefunden."""
-    if not isinstance(roh, str) or not (text := roh.strip()) or text.lower() == "null":
+    if not isinstance(roh, str | int | Decimal) or not (text := str(roh).strip()) or text.lower() == "null":
         return None
     art = FELDER[feld][2]
     try:
@@ -58,7 +61,7 @@ def _wert(feld: str, roh: object) -> Wert | None:
 
 def felder_aus(antwort: str) -> dict[str, Wert]:
     try:
-        roh = json.loads(antwort)
+        roh = json.loads(antwort, parse_float=Decimal)
     except json.JSONDecodeError:
         return {}
     if not isinstance(roh, dict):

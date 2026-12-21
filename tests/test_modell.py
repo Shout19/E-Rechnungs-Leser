@@ -13,11 +13,18 @@ from e_rechnungs_leser.modell import SCHEMA, Modell, felder_aus
 
 
 def test_felder_werden_umgewandelt():
-    antwort = {"rechnungsnummer": " T-1 ", "rechnungsdatum": "2026-02-03", "netto": "1150.00", "iban": None}
+    antwort = {
+        "rechnungsnummer": " T-1 ",
+        "rechnungsdatum": "2026-02-03",
+        "netto": 1150.10,
+        "steuer": "218.50",
+        "iban": None,
+    }
     assert felder_aus(json.dumps(antwort)) == {
         "rechnungsnummer": "T-1",
         "rechnungsdatum": date(2026, 2, 3),
-        "netto": Decimal("1150.00"),
+        "netto": Decimal("1150.10"),
+        "steuer": Decimal("218.50"),
     }
 
 
@@ -33,6 +40,8 @@ def test_keine_scheinzahlen(wert):
 
 def test_schema_kennt_alle_felder():
     assert set(SCHEMA["properties"]) == set(SCHEMA["required"]) == set(FELDER)
+    # Die Anweisung verlangt Zahlen. Erlaubt das Schema nur Text, antwortet das Modell mit null.
+    assert SCHEMA["properties"]["netto"]["type"] == ["number", "null"]
 
 
 def test_antwort_wird_nur_einmal_geholt(tmp_path):

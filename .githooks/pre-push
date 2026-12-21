@@ -1,0 +1,16 @@
+#!/bin/sh
+# Last check before anything leaves the machine: every commit that would be
+# pushed, including addresses, messages and file names.
+. "$(git rev-parse --show-toplevel)/.githooks/check-private.sh"
+
+need_gitleaks
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
+  bad=$(git log --format='%ae%n%ce' "$range" | grep -v '@users.noreply.github.com$' | sort -u)
+  [ -z "$bad" ] || fail "commits with a non-noreply address in $range"
+  git log -p --no-color --format='%an %ae %cn %ce %B' "$range" | check_words || exit 1
+  git log --name-only --format= "$range" | check_paths || exit 1
+done
+gitleaks git --no-banner --redact . || fail "gitleaks found a possible secret in the history"

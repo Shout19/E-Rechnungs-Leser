@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks commits with secrets, private words, agent files or a non-noreply email.
+. "$(git rev-parse --show-toplevel)/.githooks/check-private.sh"
+
+check_email
+need_gitleaks
+git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | check_words || exit 1
+git diff --cached --name-only | check_words || exit 1
+git diff --cached --name-only | check_paths || exit 1
+gitleaks git --pre-commit --staged --no-banner --redact . || fail "gitleaks found a possible secret"

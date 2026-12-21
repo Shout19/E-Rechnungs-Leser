@@ -3,6 +3,8 @@ name = "e-rechnungs-leser"
 version = "0.1.0"
 description = "Liest Rechnungen aus dem sichtbaren PDF und misst die Trefferquote an der eingebetteten XML"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Shout", email = "282918280+Shout19@users.noreply.github.com" }
 ]

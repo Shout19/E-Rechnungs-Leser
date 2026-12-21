@@ -59,8 +59,8 @@ def schreibe(alle: list[Ergebnis], name: str, hinweis: str = "") -> str:
         "",
     ]
     for seite, satz in (
-        ("test", "Testdaten (beim Schreiben der Regeln nicht angesehen)"),
-        ("entwicklung", "Entwicklungsdaten (daran sind die Regeln gebaut, nur zum Vergleich)"),
+        ("test", "Testdaten (beim Entwickeln nicht angesehen)"),
+        ("entwicklung", "Entwicklungsdaten (daran ist das Verfahren gebaut, nur zum Vergleich)"),
     ):
         if not any(e.fall.seite == seite for e in messbar):
             continue

@@ -2,7 +2,7 @@
 
 126 PDFs ohne Fehlerabsicht, davon 3 nicht messbar. Nach Abzug textgleicher Dateien bleiben 114.
 
-## Testdaten (beim Schreiben der Regeln nicht angesehen)
+## Testdaten (beim Entwickeln nicht angesehen)
 
 ### Gestaltete Rechnungen
 
@@ -44,7 +44,7 @@
 | Zahlbetrag (BT-115) | 54 | 54 | 0 | 0 | 100 % | 100 % |
 | **Alle Felder** | 569 | 536 | 20 | 13 | 94 % | 100 % |
 
-## Entwicklungsdaten (daran sind die Regeln gebaut, nur zum Vergleich)
+## Entwicklungsdaten (daran ist das Verfahren gebaut, nur zum Vergleich)
 
 ### Gestaltete Rechnungen
 
